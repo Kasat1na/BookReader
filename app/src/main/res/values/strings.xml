@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">BookReader</string>
+    <string name="home_menu">Главная</string>
+    <string name="books_menu">Книги</string>
+    <string name="settings_menu">Настройки</string>
+</resources>
