@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/pdfPageContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_dark"
+
+    >
+
+    <!-- Картинка страницы (только она обрабатывает свайпы/зум) -->
+    <com.example.bookreader.widgets.ZoomImageView
+        android:id="@+id/pageImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="matrix"
+    android:background="@color/background_dark" />
+
+    <!-- Слой для рисования поверх страницы -->
+    <com.example.bookreader.widgets.StylusDrawingView
+        android:id="@+id/drawLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="visible"
+        android:clickable="false"
+        android:focusable="false" />
+
+
+    <!-- НЕО-панель: ВЕРТИКАЛЬНЫЕ ВКЛАДКИ + КОНТЕНТ (ровные центры и отступы) -->
+    <LinearLayout
+        android:id="@+id/toolsPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="10dp"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="16dp">
+
+        <!-- ВЕРТИКАЛЬНЫЕ ВКЛАДКИ -->
+        <LinearLayout
+            android:id="@+id/tabBar"
+            android:layout_width="56dp"
+            android:layout_height="170dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@drawable/bg_tabs_column">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/btnToolPen"
+                android:layout_width="40dp"
+                android:layout_height="44dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/selector_tab_vertical_item"
+                app:srcCompat="@drawable/pen"
+                app:tint="@color/tab_icon_tint"
+                android:contentDescription="@string/tool_pen"/>
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/btnToolHighlighter"
+                android:layout_width="40dp"
+                android:layout_height="44dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/selector_tab_vertical_item"
+                app:srcCompat="@drawable/ihighlighting"
+                app:tint="@color/tab_icon_tint"
+                android:contentDescription="@string/tool_highlighter"/>
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/btnToolEraser"
+                android:layout_width="40dp"
+                android:layout_height="44dp"
+                android:background="@drawable/selector_tab_vertical_item"
+                app:srcCompat="@drawable/eraser"
+                app:tint="@color/tab_icon_tint"
+                android:contentDescription="@string/tool_eraser"/>
+        </LinearLayout>
+
+        <!-- КОНТЕНТ ВКЛАДОК (толщина и цвет) -->
+        <LinearLayout
+            android:id="@+id/toolsContent"
+            android:layout_width="220dp"
+            android:layout_height="170dp"
+            android:layout_marginStart="-14dp"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:weightSum="2"
+            android:background="@drawable/bg_tools_sheet"
+            android:gravity="center">
+
+            <!-- Ряд толщин -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:weightSum="3"
+                android:gravity="center">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:foregroundGravity="center">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/sizeS"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/selector_tool_chip"
+                        android:rotation="-25"
+                        android:padding="6dp"
+                        app:srcCompat="@drawable/ic_slash"
+                        app:tint="@color/gray_300"
+                        android:contentDescription="@string/size_small"/>
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:foregroundGravity="center">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/sizeM"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/selector_tool_chip"
+                        android:rotation="-25"
+                        android:padding="4dp"
+                        app:srcCompat="@drawable/ic_slash"
+                        app:tint="@color/gray_300"
+                        android:contentDescription="@string/size_medium"/>
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:foregroundGravity="center">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/sizeL"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/selector_tool_chip"
+                        android:rotation="-25"
+                        android:padding="2dp"
+                        app:srcCompat="@drawable/ic_slash"
+                        app:tint="@color/gray_300"
+                        android:contentDescription="@string/size_large"/>
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Ряд цветов -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:weightSum="3"
+                android:gravity="center">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:foregroundGravity="center">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/colorPink"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/selector_dot_bg"
+                        app:backgroundTint="#FFB6C1"
+                        app:srcCompat="@drawable/ic_circle"
+                        app:tint="#FFB6C1"
+                        android:contentDescription="@string/color_pink"/>
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:foregroundGravity="center">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/colorMint"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/selector_dot_bg"
+                        app:backgroundTint="#8FF5D2"
+                        app:srcCompat="@drawable/ic_circle"
+                        app:tint="#8FF5D2"
+                        android:contentDescription="@string/color_mint"/>
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:foregroundGravity="center">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/colorBlue"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/selector_dot_bg"
+                        app:backgroundTint="#89B5FF"
+                        app:srcCompat="@drawable/ic_circle"
+                        app:tint="#89B5FF"
+                        android:contentDescription="@string/color_blue"/>
+                </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ (тачи не проходят дальше) -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp"
+        android:background="@color/background_dark"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="8dp">
+
+        <!-- ОДИН РЯД: Close | Title | Actions -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!-- слева: закрыть -->
+            <ImageView
+                android:id="@+id/btnClose"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:src="@drawable/ic_close" />
+
+            <!-- справа: иконки действий -->
+            <LinearLayout
+                android:id="@+id/actionsRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/actionOne"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="20dp"
+                    android:src="@drawable/points" />
+
+                <ImageView
+                    android:id="@+id/actionTwo"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="20dp"
+                    android:src="@drawable/list" />
+
+                <ImageView
+                    android:id="@+id/actionThree"
+                    android:layout_width="20dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="20dp"
+                    android:src="@drawable/note" />
+            </LinearLayout>
+
+            <!-- по центру: заголовок; занимает место между btnClose и actionsRow -->
+            <TextView
+                android:id="@+id/titleText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/btnClose"
+                android:layout_toStartOf="@id/actionsRow"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_centerVertical="true"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="Book Title"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </RelativeLayout>
+    </LinearLayout>
+
+
+
+
+<LinearLayout
+android:id="@+id/pageProgressLayout"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_gravity="bottom"
+android:orientation="vertical"
+android:padding="8dp"
+android:background="@color/background_dark"
+android:clickable="true"
+    android:focusable="true"
+    android:elevation="8dp">
+
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:orientation="horizontal"
+android:gravity="center_vertical"
+android:paddingBottom="14dp">
+
+<TextView
+    android:id="@+id/pageIndicator"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:textColor="@color/text_beige"
+    android:textSize="14sp" />
+
+<TextView
+    android:id="@+id/pageRightNumber"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="1"
+    android:textColor="@color/text_beige"
+    android:textSize="14sp" />
+</LinearLayout>
+
+    <SeekBar
+        android:id="@+id/pageSeekBar"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:splitTrack="false"
+    android:thumb="@drawable/reader_seekbar_thumb"
+    android:progressDrawable="@drawable/reader_seekbar_progress"
+    android:progress="0"
+    android:max="100"
+    android:layout_marginTop="0dp" />
+
+    </LinearLayout>
+
+    </FrameLayout>

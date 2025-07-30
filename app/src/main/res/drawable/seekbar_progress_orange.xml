@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Фон трека -->
+    <item android:id="@android:id/background">
+        <shape>
+            <corners android:radius="4dp"/>
+            <solid android:color="#4A3326"/> <!-- тёмно-коричневый фон -->
+        </shape>
+    </item>
+
+    <!-- Заполненная часть -->
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape>
+                <corners android:radius="4dp"/>
+                <solid android:color="@color/accent_orange"/> <!-- твой оранжевый -->
+            </shape>
+        </clip>
+    </item>
+</layer-list>

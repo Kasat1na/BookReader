@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">BookReader</string>
+    <string name="home_menu">Закладки</string>
+    <string name="books_menu">Книги</string>
+    <string name="settings_menu">Настройки</string>
+    <string name="title_extra_settings">Дополнительные настройки</string>
+    <string name="fast_autorotate">Быстрый автоповорот</string>
+    <string name="app_settings">Настройки приложения</string>
+    <string name="open">Открыть</string>
+    <string name="close">Закрыть</string>
+    <string name="dark_mode_interface">Тёмный режим интерфейса</string>
+    <string name="text_theme">Тема текста</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="font_size">Размер шрифта</string>
+    <string name="apply_to_all_docs">Применять размер шрифта ко всем PDF/DJVU</string>
+    <string name="user_manual">Инструкция по использованию</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_mint">Mint</string>
+    <string name="color_blue">Blue</string>
+    <string name="size_small">Small size</string>
+    <string name="size_medium">Medium size</string>
+    <string name="size_large">Large size</string>
+    <string name="tool_pen">Перо</string>
+    <string name="tool_highlighter">Маркер</string>
+    <string name="tool_eraser">Ластик</string>
+</resources>

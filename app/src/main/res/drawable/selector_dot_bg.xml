@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- выбранный цвет: кольцо + мягкое свечение -->
+    <item android:state_selected="true" android:drawable="@drawable/dot_ring_selected_base"/>
+
+    <!-- обычное состояние: только риппл, кольца нет -->
+    <item>
+        <ripple android:color="#20FFFFFF">
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="@android:color/transparent"/>
+                </shape>
+            </item>
+        </ripple>
+    </item>
+</selector>
