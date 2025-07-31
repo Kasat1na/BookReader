@@ -3,6 +3,10 @@ package com.example.bookreader.fragments;
 import android.app.Activity;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
@@ -20,6 +24,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.bookreader.DjVuConverter;
 import com.example.bookreader.R;
 import com.example.bookreader.activities.PdfReaderActivity;
 import com.example.bookreader.adapters.BookAdapter;
@@ -128,72 +133,64 @@ public class BooksFragment extends Fragment {
 
     private void uploadAndConvertDjvu(Uri uri) {
         try {
-            File file = createTempFileFromUri(uri);
+            File djvuFile = createTempFileFromUri(uri);
+            File outputDir = new File(requireContext().getCacheDir(), "pages");
+            outputDir.mkdirs();
 
-            RequestBody requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
-            MultipartBody.Part body = MultipartBody.Part.createFormData("file", file.getName(), requestFile);
+            DjVuConverter converter = new DjVuConverter();
+            String[] imagePaths = converter.nativeRenderPages(djvuFile.getAbsolutePath(), outputDir.getAbsolutePath());
 
-            // ✅ Увеличенные таймауты
-            OkHttpClient client = new OkHttpClient.Builder()
-                    .connectTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-                    .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-                    .writeTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-                    .build();
+            if (imagePaths == null || imagePaths.length == 0) {
+                Log.e(TAG, "Не удалось рендерить страницы");
+                return;
+            }
 
-            Retrofit retrofit = new Retrofit.Builder()
-                    .baseUrl("http://192.168.0.92:5184/") // обнови IP, если нужно
-                    .client(client) // ← вот сюда передаётся кастомный клиент
-                    .addConverterFactory(ScalarsConverterFactory.create())
-                    .build();
-
-            ConvertApi api = retrofit.create(ConvertApi.class);
-
-            api.convertDjvuToPdf(body).enqueue(new Callback<ResponseBody>() {
-                @Override
-                public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                    if (response.isSuccessful() && response.body() != null) {
-                        try {
-                            File pdfFile = new File(requireContext().getCacheDir(), "converted.pdf");
-                            FileOutputStream fos = new FileOutputStream(pdfFile);
-                            InputStream inputStream = response.body().byteStream();
-                            byte[] buffer = new byte[8192];
-                            int bytesRead;
-                            while ((bytesRead = inputStream.read(buffer)) != -1) {
-                                fos.write(buffer, 0, bytesRead);
-                            }
-                            inputStream.close();
-                            fos.close();
-
-                            Uri pdfUri = FileProvider.getUriForFile(
-                                    requireContext(),
-                                    requireContext().getPackageName() + ".provider",
-                                    pdfFile
-                            );
-
-                            // ✅ вместо фрагмента запускаем PdfReaderActivity
-                            Intent intent = new Intent(requireContext(), PdfReaderActivity.class);
-                            intent.putExtra("pdf_uri", pdfUri.toString());
-                            intent.putExtra("pdf_title", file.getName());
-                            startActivity(intent);
-
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                            Log.e(TAG, "Ошибка сохранения PDF", e);
-                        }
-                    } else {
-                        Log.e(TAG, "Код ответа сервера: " + response.code());
+            // Ручное управление PdfDocument
+            File pdfFile = new File(requireContext().getCacheDir(), "converted.pdf");
+            PdfDocument pdfDocument = new PdfDocument();
+            try {
+                for (String imagePath : imagePaths) {
+                    Bitmap bitmap = BitmapFactory.decodeFile(imagePath);
+                    if (bitmap == null) {
+                        Log.e(TAG, "Не удалось загрузить изображение: " + imagePath);
+                        continue;
                     }
+
+                    PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(
+                            bitmap.getWidth(),
+                            bitmap.getHeight(),
+                            1
+                    ).create();
+
+                    PdfDocument.Page page = pdfDocument.startPage(pageInfo);
+                    Canvas canvas = page.getCanvas();
+                    canvas.drawBitmap(bitmap, 0, 0, null);
+                    pdfDocument.finishPage(page);
                 }
 
-
-                @Override
-                public void onFailure(Call<ResponseBody> call, Throwable t) {
-                    Log.e(TAG, "Ошибка запроса", t);
+                // Сохранение PDF
+                try (FileOutputStream fos = new FileOutputStream(pdfFile)) {
+                    pdfDocument.writeTo(fos);
                 }
-            });
+
+                // Открытие PDF
+                Uri pdfUri = FileProvider.getUriForFile(
+                        requireContext(),
+                        requireContext().getPackageName() + ".provider",
+                        pdfFile
+                );
+
+                Intent intent = new Intent(requireContext(), PdfReaderActivity.class);
+                intent.putExtra("pdf_uri", pdfUri.toString());
+                intent.putExtra("pdf_title", djvuFile.getName());
+                startActivity(intent);
+
+            } finally {
+                pdfDocument.close(); // Ручное закрытие
+            }
 
         } catch (IOException e) {
-            Log.e(TAG, "Ошибка создания файла", e);
+            Log.e(TAG, "Ошибка обработки DjVu", e);
         }
     }
 
